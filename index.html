@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Riwaayat | Local Ethnic Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Fonts for Royal Ethnic Vibe */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+        :root {
+            --bg: #0f0505;
+            --card-bg: #1a1010;
+            --text-main: #fff0f0;
+            --text-muted: #dcc;
+            --accent: #e91e63; /* Pink for highlights */
+            --gold: #d4af37; /* Royal Gold */
+            --border: rgba(212, 175, 55, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* === NAVBAR === */
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(15, 5, 5, 0.95); backdrop-filter: blur(12px);
+            z-index: 1000; border-bottom: 1px solid var(--border);
+        }
+        .logo { font-family: 'Cinzel Decorative', cursive; font-size: 1.6rem; color: var(--gold); }
+        .nav-icons { font-size: 1.2rem; display: flex; gap: 20px; color: var(--gold); }
+        #cart-count {
+            position: absolute; top: -8px; right: -8px; background: var(--accent);
+            color: #fff; font-size: 0.65rem; padding: 2px 5px; border-radius: 50%;
+        }
+
+        /* === HERO SECTION (360) === */
+        .hero {
+            min-height: 90vh; display: flex; align-items: center; padding: 80px 5% 0;
+            position: relative; overflow: hidden;
+        }
+        .hero-text { flex: 1; z-index: 10; }
+        .hero-text h4 { color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase; font-size: 0.9rem; font-weight: 600; }
+        .hero-text h1 { 
+            font-family: 'Cinzel Decorative'; font-size: 3.5rem; line-height: 1.1; margin: 15px 0; 
+            background: linear-gradient(to right, #fff, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .btn-shop {
+            background: var(--gold); color: #000; padding: 12px 30px;
+            border: none; font-weight: 600; margin-top: 25px; cursor: pointer;
+            border-radius: 4px; transition: 0.3s;
+        }
+
+        .hero-stage-container { flex: 1; height: 500px; display: flex; align-items: center; justify-content: center; perspective: 1000px; }
+        .hero-stage {
+            width: 300px; height: 400px; position: relative;
+            transform-style: preserve-3d; cursor: grab; transition: transform 0.1s linear;
+        }
+        .hero-frame {
+            width: 100%; height: 100%; position: absolute;
+            border: 6px solid var(--gold); background: #000;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            backface-visibility: visible;
+        }
+        .hero-img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+        .drag-hint {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            color: var(--gold); font-size: 0.8rem; letter-spacing: 1px;
+            animation: pulse 2s infinite; pointer-events: none;
+        }
+
+        /* === SECTION 2: WHEEL (OPTIMIZED FOR MOBILE) === */
+        .wheel-section {
+            height: 100vh; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: flex-start;
+            border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+            background: radial-gradient(circle at center, #1f1010 0%, #0f0505 80%);
+            touch-action: pan-y; /* Vertical scroll ok, Horizontal for wheel */
+        }
+        .section-header { text-align: center; margin-top: 50px; z-index: 10; pointer-events: none;}
+        .section-header h2 { font-family: 'Cinzel Decorative'; font-size: 2.2rem; color: var(--gold); }
+        .section-header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 5px; }
+
+        .wheel-container {
+            position: absolute; 
+            /* Desktop Styles */
+            top: 50%; right: -30vh; width: 90vh; height: 90vh;
+            border: 1px dashed var(--border); border-radius: 50%;
+            transform: translateY(-50%); 
+            transition: transform 0.1s linear; /* JS Controlled */
+            will-change: transform;
+        }
+
+        .wheel-card {
+            position: absolute; top: 50%; left: 50%;
+            width: 180px; height: 260px;
+            background: var(--card-bg); border: 1px solid var(--border);
+            padding: 10px; display: flex; flex-direction: column; align-items: center;
+            /* Center the card on the wheel pivot */
+            margin-top: -130px; margin-left: -90px; 
+            cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .wheel-card img { width: 100%; height: 170px; object-fit: cover; margin-bottom: 10px; border-radius: 2px; }
+        .wheel-card h4 { font-size: 0.9rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+        .wheel-card .price { color: var(--gold); font-weight: 600; font-size: 0.95rem; }
+
+        /* === SECTION 3: GRID (REAL IMAGES) === */
+        .grid-section { padding: 60px 20px; background: var(--bg); }
+        .grid-header { text-align: center; margin-bottom: 40px; }
+        .grid-header h2 { font-family: 'Cinzel Decorative'; font-size: 2rem; color: var(--gold); border-bottom: 2px solid var(--accent); display: inline-block; padding-bottom: 5px; }
+        
+        .product-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px; max-width: 1200px; margin: 0 auto;
+        }
+        .grid-card {
+            background: var(--card-bg); border: 1px solid var(--border);
+            transition: 0.3s; cursor: pointer;
+        }
+        .grid-img-wrap { height: 250px; overflow: hidden; }
+        .grid-card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .grid-card:hover img { transform: scale(1.05); }
+        .grid-info { padding: 15px; text-align: center; }
+        .grid-title { font-family: 'Cinzel Decorative'; font-size: 1rem; margin: 5px 0; }
+        .grid-price { color: var(--gold); font-weight: 600; }
+
+        /* === MODAL & DRAWER === */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 2000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: 0.3s; padding: 20px;
+        }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--card-bg); width: 100%; max-width: 900px; height: 80vh;
+            display: flex; border: 1px solid var(--gold); position: relative;
+            transform: translateY(30px); transition: 0.3s; overflow: hidden;
+        }
+        .modal.active .modal-content { transform: translateY(0); }
+        .close-modal { position: absolute; top: 15px; right: 15px; font-size: 1.5rem; color: var(--gold); cursor: pointer; z-index: 10; }
+        .modal-img-box { width: 50%; height: 100%; }
+        .modal-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-info-box { width: 50%; padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+
+        .drawer {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 0;
+            background: #111; z-index: 3000; border-top: 2px solid var(--gold);
+            transition: 0.4s cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column;
+        }
+        .drawer.open { height: 60vh; }
+
+        /* === MOBILE MEDIA QUERIES === */
+        @media (max-width: 768px) {
+            .hero { flex-direction: column; text-align: center; padding-top: 90px; height: auto; padding-bottom: 40px; }
+            .hero-text h1 { font-size: 2.5rem; }
+            .hero-stage-container { height: 380px; width: 100%; margin-top: 30px; }
+            .hero-stage { width: 260px; height: 340px; }
+
+            /* Optimized Mobile Wheel */
+            .wheel-section { justify-content: flex-start; padding-top: 30px; }
+            .section-header { margin-top: 20px; }
+            
+            /* Positioning Wheel at Bottom Center */
+            .wheel-container {
+                width: 85vw; height: 85vw; /* Responsive Size */
+                right: auto; left: 50%; margin-left: -42.5vw;
+                top: auto; bottom: -42.5vw; /* Half visible */
+                transform: rotate(0deg);
+            }
+            
+            /* Adjust Card Size for Mobile */
+            .wheel-card { 
+                width: 140px; height: 210px; 
+                margin-top: -105px; margin-left: -70px;
+                padding: 8px;
+            }
+            .wheel-card img { height: 130px; }
+            .wheel-card h4 { font-size: 0.8rem; }
+
+            /* Grid & Modal Mobile */
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0 5px; }
+            .grid-img-wrap { height: 180px; }
+            
+            .modal-content { flex-direction: column; height: 90vh; overflow-y: auto; }
+            .modal-img-box { width: 100%; height: 350px; flex-shrink: 0; }
+            .modal-info-box { width: 100%; padding: 20px; height: auto; }
+        }
+
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Riwaayat</div>
+        <div class="nav-icons">
+            <i class="fas fa-search"></i>
+            <div onclick="toggleCart()" style="position: relative;">
+                <i class="fas fa-shopping-bag"></i>
+                <span id="cart-count">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h4>Royal Collection</h4>
+            <h1>Indian<br>Heritage</h1>
+            <p style="color:var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">
+                Explore handcrafted jewelry that tells a story of tradition and elegance.
+            </p>
+            <button class="btn-shop" onclick="document.getElementById('gridSection').scrollIntoView()">View Collection</button>
+        </div>
+        <div class="hero-stage-container" id="heroContainer">
+            <div class="hero-stage" id="heroStage">
+                <div class="hero-frame">
+                    <img src="https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?q=80&w=600" class="hero-img" alt="Kundan">
+                </div>
+            </div>
+            <div class="drag-hint"><i class="fas fa-hand-pointer"></i> Drag to Rotate</div>
+        </div>
+    </section>
+
+    <section class="wheel-section" id="wheelSection">
+        <div class="section-header">
+            <h2>Trending</h2>
+            <p>Swipe dial to explore</p>
+        </div>
+        <div class="wheel-container" id="wheel">
+            </div>
+    </section>
+
+    <section class="grid-section" id="gridSection">
+        <div class="grid-header">
+            <h2>All Products</h2>
+        </div>
+        <div class="product-grid" id="gridContainer">
+            </div>
+    </section>
+
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <i class="fas fa-times close-modal" onclick="closeModal()"></i>
+            <div class="modal-img-box"><img src="" id="modalImg"></div>
+            <div class="modal-info-box">
+                <span style="color:var(--accent); font-size:0.9rem;" id="modalCat">CATEGORY</span>
+                <h1 style="font-family:'Cinzel Decorative'; font-size:2rem; margin:10px 0; line-height:1.2;" id="modalTitle">Product Name</h1>
+                <h2 style="color:var(--gold); margin-bottom:20px;" id="modalPrice">₹0</h2>
+                <p style="color:var(--text-muted); line-height:1.6; margin-bottom:30px; font-size:0.95rem;">
+                    Handcrafted with precision. This piece is perfect for weddings and festive occasions.
+                </p>
+                <button class="btn-shop" style="width:100%;" onclick="addToCart()">ADD TO BAG</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="drawer" id="cartDrawer">
+        <div style="padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-family: 'Cinzel Decorative'; color: var(--gold);">Your Bag</h3>
+            <i class="fas fa-chevron-down" onclick="toggleCart()" style="color: var(--gold);"></i>
+        </div>
+        <div id="cartItemsList" style="flex:1; overflow-y: auto; padding: 20px;">
+            <div style="text-align:center; color:var(--text-muted); margin-top:30px;">Cart is empty.</div>
+        </div>
+        <div style="padding:20px; background: #1a1010; border-top:1px solid var(--border);">
+             <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:1.1rem;">
+                <span>Total</span>
+                <span style="color:var(--gold); font-weight:bold;" id="cartTotal">₹0</span>
+            </div>
+            <button class="btn-shop" style="width:100%;">CHECKOUT</button>
+        </div>
+    </div>
+
+    <script>
+        // === FIXED IMAGE LINKS (High Quality) ===
+        const products = [
+            { id: 1, name: "Kundan Choker", price: 1499, cat: "Necklaces", img: "https://images.unsplash.com/photo-1599643478518-17488fbbcd75?q=80&w=600" },
+            { id: 2, name: "Antique Jhumka", price: 450, cat: "Earrings", img: "https://images.unsplash.com/photo-1617038220319-88e164089128?q=80&w=600" },
+            { id: 3, name: "Silver Oxidized Ring", price: 299, cat: "Rings", img: "https://images.unsplash.com/photo-1611582483683-75d15d8f4252?q=80&w=600" },
+            { id: 4, name: "Temple Necklace", price: 2100, cat: "Necklaces", img: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=600" },
+            { id: 5, name: "Bridal Red Bangles", price: 899, cat: "Bangles", img: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=600" },
+            { id: 6, name: "Chandbali Earrings", price: 550, cat: "Earrings", img: "https://images.unsplash.com/photo-1630019852942-e5e1237d6d49?q=80&w=600" },
+            { id: 7, name: "Gold Plated Ring", price: 199, cat: "Rings", img: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=600" },
+            { id: 8, name: "Stone Studs", price: 250, cat: "Earrings", img: "https://images.unsplash.com/photo-1602173574767-37ac01994b2a?q=80&w=600" }
+        ];
+
+        // === 1. HERO 360 LOGIC ===
+        const heroStage = document.getElementById('heroStage');
+        const heroContainer = document.getElementById('heroContainer');
+        let isDrag = false, startX, currRot = 0;
+
+        const dragStart = (e) => { isDrag = true; startX = e.pageX || e.touches[0].pageX; heroStage.style.cursor = "grabbing"; };
+        const dragEnd = () => { isDrag = false; heroStage.style.cursor = "grab"; };
+        const dragMove = (e) => {
+            if(!isDrag) return;
+            e.preventDefault();
+            const x = e.pageX || e.touches[0].pageX;
+            const move = (x - startX) * 0.5;
+            heroStage.style.transform = `rotateY(${currRot + move}deg)`;
+        };
+
+        heroContainer.addEventListener('mousedown', dragStart);
+        heroContainer.addEventListener('touchstart', dragStart, {passive:false});
+        window.addEventListener('mousemove', dragMove);
+        window.addEventListener('touchmove', dragMove, {passive:false});
+        window.addEventListener('mouseup', dragEnd);
+        window.addEventListener('touchend', dragEnd);
+
+
+        // === 2. WHEEL LOGIC (Refined for Phone) ===
+        const wheel = document.getElementById('wheel');
+        const wheelSection = document.getElementById('wheelSection');
+        let wheelRot = 0;
+
+        function renderWheel() {
+            wheel.innerHTML = '';
+            const total = products.length;
+            const angleStep = 360 / total;
+            const isMobile = window.innerWidth <= 768;
+            
+            // Adjust radius based on device
+            const radius = isMobile ? 42 : 40; 
+            const unit = isMobile ? 'vw' : 'vh';
+
+            products.forEach((p, i) => {
+                const card = document.createElement('div');
+                card.className = 'wheel-card';
+                const angle = angleStep * i;
+                // Position logic
+                card.style.transform = `rotate(${angle}deg) translate(${radius}${unit}) rotate(-${angle}deg)`;
+                card.innerHTML = `<img src="${p.img}"><h4>${p.name}</h4><div class="price">₹${p.price}</div>`;
+                card.onclick = () => openModal(p);
+                wheel.appendChild(card);
+            });
+        }
+        renderWheel();
+
+        function updateWheel() {
+            wheel.style.transform = `translateY(-50%) rotate(-${wheelRot}deg)`;
+            const cards = document.querySelectorAll('.wheel-card');
+            const step = 360 / cards.length;
+            const isMobile = window.innerWidth <= 768;
+            const radius = isMobile ? 42 : 40; 
+            const unit = isMobile ? 'vw' : 'vh';
+
+            cards.forEach((card, i) => {
+                const angle = step * i;
+                card.style.transform = `rotate(${angle}deg) translate(${radius}${unit}) rotate(${wheelRot - angle}deg)`;
+            });
+        }
+
+        // Touch Interaction for Wheel
+        let touchStart = 0;
+        wheelSection.addEventListener('touchstart', e => touchStart = e.touches[0].clientY, {passive: true});
+        wheelSection.addEventListener('touchmove', e => {
+             const touchEnd = e.touches[0].clientY;
+             const delta = (touchStart - touchEnd) * 0.4; 
+             wheelRot += delta;
+             requestAnimationFrame(updateWheel);
+             touchStart = touchEnd; 
+        }, {passive: true});
+
+
+        // === 3. GRID LOGIC ===
+        const gridContainer = document.getElementById('gridContainer');
+        products.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'grid-card';
+            card.innerHTML = `
+                <div class="grid-img-wrap"><img src="${p.img}"></div>
+                <div class="grid-info">
+                    <div class="grid-title">${p.name}</div>
+                    <div class="grid-price">₹${p.price}</div>
+                </div>
+            `;
+            card.onclick = () => openModal(p);
+            gridContainer.appendChild(card);
+        });
+
+        // === MODAL & CART ===
+        let currProd = null;
+        let cart = [];
+
+        function openModal(p) {
+            currProd = p;
+            document.getElementById('modalImg').src = p.img;
+            document.getElementById('modalTitle').innerText = p.name;
+            document.getElementById('modalPrice').innerText = `₹${p.price}`;
+            document.getElementById('modalCat').innerText = p.cat;
+            document.getElementById('productModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            document.getElementById('productModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        function addToCart() {
+            cart.push(currProd);
+            updateCart();
+            closeModal();
+            setTimeout(toggleCart, 300);
+        }
+        function toggleCart() {
+            document.getElementById('cartDrawer').classList.toggle('open');
+        }
+        function updateCart() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const list = document.getElementById('cartItemsList');
+            const totalEl = document.getElementById('cartTotal');
+            
+            if(cart.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:var(--text-muted); margin-top:30px;">Empty</div>';
+                totalEl.innerText = "₹0"; return;
+            }
+            let html = '', total = 0;
+            cart.forEach(item => {
+                total += item.price;
+                html += `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:15px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                        <div style="display:flex; gap:10px;">
+                            <img src="${item.img}" style="width:50px; height:50px; object-fit:cover; border-radius:4px;">
+                             <div><div style="font-size:0.9rem;">${item.name}</div><small style="color:var(--text-muted)">${item.cat}</small></div>
+                        </div>
+                        <div style="color:var(--gold);">₹${item.price}</div>
+                    </div>`;
+            });
+            list.innerHTML = html;
+            totalEl.innerText = `₹${total}`;
+        }
+
+        window.addEventListener('resize', () => { renderWheel(); updateWheel(); });
+    </script>
+</body>
+</html>
